@@ -1,0 +1,10 @@
+{
+  "batch_size": 4,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.1,
+  "epochs": 3,
+  "max_steps": 10000,
+  "gradient_clip": 1.0,
+  "checkpoint_every": 500,
+  "seed": 42
+}
