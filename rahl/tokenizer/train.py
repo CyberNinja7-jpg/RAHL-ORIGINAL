@@ -1,18 +1,21 @@
 from pathlib import Path
-from rahl.tokenizer.native import RahlTokenizer
 
-files = list(Path("datasets/raw").rglob("*.txt"))
+from rahl.tokenizer.native_tokenizer import RahlNativeTokenizer
 
-if not files:
+documents = list(
+    Path("datasets/raw").rglob("*.txt")
+)
+
+if not documents:
     raise SystemExit(
-        "Add UTF-8 .txt training documents to datasets/raw first."
+        "Add training documents to datasets/raw first."
     )
 
-tokenizer = RahlTokenizer.train(
-    files,
-    "rahl/tokenizer/rahl_tokenizer.json",
+tokenizer = RahlNativeTokenizer.train(
+    documents,
+    "rahl/tokenizer",
     vocab_size=16000
 )
 
-print("RAHL tokenizer trained.")
-print("Vocabulary:", len(tokenizer))
+print("RAHL tokenizer created.")
+print("Vocabulary size:", len(tokenizer))

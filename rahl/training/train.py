@@ -1,117 +1,115 @@
-import argparse
 import json
-import random
 from pathlib import Path
 
 import torch
-from torch.utils.data import DataLoader
+from torch.utils.data import Dataset
 
-from rahl.model import ModelConfig, RahlNativeTransformer
-from rahl.tokenizer import RahlTokenizer
-from rahl.data.dataset import RahlTextDataset
-from rahl.training.checkpoint import save_checkpoint
+from transformers import (
+    Trainer,
+    TrainingArguments,
+    DataCollatorForLanguageModeling
+)
+
+from rahl.model.native_engine import RahlNativeEngine
+from rahl.tokenizer.native_tokenizer import RahlNativeTokenizer
+
+
+class RahlDataset(Dataset):
+
+    def __init__(self, documents, tokenizer, sequence_length):
+
+        self.examples = []
+
+        for document in documents:
+            text = Path(document).read_text(
+                encoding="utf-8",
+                errors="replace"
+            )
+
+            tokens = tokenizer.encode(
+                text,
+                add_special_tokens=False
+            )
+
+            for start in range(
+                0,
+                len(tokens) - sequence_length + 1,
+                sequence_length
+            ):
+                self.examples.append(
+                    tokens[start:start + sequence_length]
+                )
+
+        if not self.examples:
+            raise ValueError(
+                "Training dataset is empty or too small."
+            )
+
+    def __len__(self):
+        return len(self.examples)
+
+    def __getitem__(self, index):
+        return torch.tensor(
+            self.examples[index],
+            dtype=torch.long
+        )
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=None)
-    args = parser.parse_args()
 
-    with open("configs/training.json", encoding="utf-8") as f:
-        training = json.load(f)
-
-    random.seed(training["seed"])
-    torch.manual_seed(training["seed"])
-
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-
-    config = ModelConfig.load("configs/model.json")
-
-    tokenizer_path = Path("rahl/tokenizer/rahl_tokenizer.json")
-
-    if not tokenizer_path.exists():
-        raise SystemExit(
-            "Train the RAHL tokenizer first."
-        )
-
-    tokenizer = RahlTokenizer(tokenizer_path)
-
-    config.vocab_size = len(tokenizer)
-
-    model = RahlNativeTransformer(config).to(device)
-
-    files = list(Path("datasets/tokenized").glob("*.txt"))
-
-    if not files:
-        files = list(Path("datasets/processed").rglob("*.txt"))
-
-    if not files:
-        raise SystemExit(
-            "No training text found in datasets/processed or datasets/tokenized."
-        )
-
-    dataset = RahlTextDataset(
-        files, tokenizer, config.max_seq_len
+    config = json.loads(
+        Path("configs/training.json").read_text()
     )
 
-    loader = DataLoader(
-        dataset,
-        batch_size=training["batch_size"],
-        shuffle=True,
-        drop_last=True
+    documents = list(
+        Path("datasets/processed").rglob("*.txt")
     )
 
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=training["learning_rate"],
-        weight_decay=training["weight_decay"]
+    tokenizer = RahlNativeTokenizer.load(
+        "rahl/tokenizer"
     )
 
-    max_steps = args.steps or training["max_steps"]
-    step = 0
+    model = RahlNativeEngine(
+        "configs/model.json"
+    ).model
 
-    model.train()
-
-    while step < max_steps:
-        for x, y in loader:
-            x, y = x.to(device), y.to(device)
-
-            optimizer.zero_grad(set_to_none=True)
-
-            _, loss = model(x, y)
-
-            loss.backward()
-
-            torch.nn.utils.clip_grad_norm_(
-                model.parameters(),
-                training["gradient_clip"]
-            )
-
-            optimizer.step()
-
-            step += 1
-
-            if step % 10 == 0:
-                print(
-                    f"Step {step}/{max_steps} | "
-                    f"Loss: {loss.item():.4f} | "
-                    f"Device: {device}",
-                    flush=True
-                )
-
-            if step % training["checkpoint_every"] == 0:
-                save_checkpoint(
-                    f"checkpoints/step_{step}.pt",
-                    model, optimizer, step, config
-                )
-
-            if step >= max_steps:
-                break
-
-    save_checkpoint(
-        "checkpoints/rahl_final.pt",
-        model, optimizer, step, config
+    dataset = RahlDataset(
+        documents,
+        tokenizer,
+        config["sequence_length"]
     )
+
+    collator = DataCollatorForLanguageModeling(
+        tokenizer=tokenizer,
+        mlm=False
+    )
+
+    arguments = TrainingArguments(
+        output_dir="checkpoints/training",
+        learning_rate=config["learning_rate"],
+        per_device_train_batch_size=config["batch_size"],
+        num_train_epochs=config["epochs"],
+        weight_decay=config["weight_decay"],
+        max_steps=config["max_steps"],
+        save_steps=config["checkpoint_steps"],
+        save_strategy="steps",
+        logging_steps=10,
+        report_to="none",
+        seed=config["seed"],
+        use_cpu=not torch.cuda.is_available()
+    )
+
+    trainer = Trainer(
+        model=model,
+        args=arguments,
+        train_dataset=dataset,
+        data_collator=collator
+    )
+
+    trainer.train()
+
+    trainer.save_model("checkpoints/rahl-final")
+    tokenizer.save_pretrained("checkpoints/rahl-final")
 
     print("RAHL training completed.")
 

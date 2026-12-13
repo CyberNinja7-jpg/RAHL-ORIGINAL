@@ -1,25 +1,31 @@
+import math
 import torch
 
 
 @torch.no_grad()
-def evaluate(model, loader, device="cpu"):
-    model.eval()
+def evaluate(model, dataloader, device="cpu"):
 
+    model.eval()
     losses = []
 
-    for x, y in loader:
-        x, y = x.to(device), y.to(device)
-        _, loss = model(x, y)
-        losses.append(loss.item())
+    for batch in dataloader:
+        batch = batch.to(device)
+
+        output = model(
+            input_ids=batch,
+            labels=batch
+        )
+
+        losses.append(output.loss.item())
+
+    if not losses:
+        raise ValueError("Evaluation dataset is empty.")
+
+    loss = sum(losses) / len(losses)
 
     model.train()
 
-    if not losses:
-        return None
-
     return {
-        "loss": sum(losses) / len(losses),
-        "perplexity": torch.exp(
-            torch.tensor(sum(losses) / len(losses))
-        ).item()
+        "loss": loss,
+        "perplexity": math.exp(min(loss, 100))
     }
