@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: rahl-api
+    runtime: python
+    plan: starter
+    region: singapore
+    buildCommand: pip install -r requirements-render.txt && playwright install chromium
+    startCommand: uvicorn rahl.agent.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeploy: false
+    disk:
+      name: rahl-persistent-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: RAHL_CLOUD_MODE
+        value: "true"
+      - key: RAHL_DATA_DIRECTORY
+        value: /var/data/rahl
+      - key: RAHL_API_TOKEN
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
