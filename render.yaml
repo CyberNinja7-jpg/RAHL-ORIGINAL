@@ -12,7 +12,9 @@ services:
       - key: RAHL_CLOUD_MODE
         value: "true"
       - key: RAHL_DATA_DIRECTORY
-        value: /var/data/rahl
+        value: /tmp/rahl
+      - key: RAHL_PROJECT_ROOT
+        value: /tmp/rahl/workspace
       - key: RAHL_API_TOKEN
         generateValue: true
       - key: GEMINI_API_KEY
