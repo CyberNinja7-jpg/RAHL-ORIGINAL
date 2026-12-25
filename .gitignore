@@ -8,3 +8,27 @@ checkpoints/*
 !checkpoints/.gitkeep
 datasets/tokenized/*
 datasets/processed/*
+rahl_frontend/android/key.properties
+*.jks
+*.keystore
+
+# Local Netlify folder
+.netlify
+
+models/
+datasets/
+training_runs/
+frontend/node_modules/
+frontend/dist/
+backups/
+*.log
+*.pid
+*.zip
+*backup*
+*.bak*
+
+android/.gradle/
+android/app/build/
+rahl_frontend/rahl-installed-for-signature.apk
+rahl_frontend/lib/*.pre_*
+rahl_frontend/lib/*.semantic_finder_*

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rahl_accessibility_service_description">Allows RAHL to inspect app interfaces and perform actions you request on this device.</string>
+</resources>

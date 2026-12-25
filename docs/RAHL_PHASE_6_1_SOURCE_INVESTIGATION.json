@@ -1,0 +1,608 @@
+{
+  "created": "2026-12-15T00:14:19",
+  "project": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL",
+  "searched_roots": [
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL"
+  ],
+  "discovered_files": [
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase4_20261213_115257\\configs\\model.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase4_final_20261213_115504\\configs\\training.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase5_20261213_115650\\configs\\model.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase5_20261213_115650\\configs\\training.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\generation_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\tokenizer.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\tokenizer_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\generation_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\tokenizer.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\tokenizer_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\trainer_state.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\generation_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\tokenizer.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\tokenizer_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\trainer_state.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\generation_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\tokenizer.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\tokenizer_config.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\trainer_state.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\trainer_state.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\configs\\model.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\configs\\training.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\datasets\\processed\\rahl_train.txt",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\datasets\\raw\\rahl_training.txt",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\datasets\\validation\\rahl_validation.txt",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\docs\\RAHL_FULL_AUDIT_20261215_001057.txt",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\rahl\\tokenizer\\tokenizer.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\requirements.txt",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\extracted\\physics\\university_physics_v1.txt",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\extracted\\physics\\university_physics_v1_pages.jsonl",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\owner_recognition_v1.jsonl",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\owner_recognition_v2.jsonl",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics\\processing_report.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics\\university_physics_v1_chunks.jsonl",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\processing_report.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\quality_control\\quality_issues.jsonl",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\quality_control\\quality_report.json",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\university_physics_v2_chunks.jsonl",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\science_math_v1.jsonl",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\source_materials\\physics\\University_Physics_Volume_1.pdf",
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\validation\\owner_recognition_eval_v1.jsonl"
+  ],
+  "text_file_analysis": [
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase4_20261213_115257\\configs\\model.json",
+      "size_bytes": 252,
+      "characters_scanned": 252,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase4_final_20261213_115504\\configs\\training.json",
+      "size_bytes": 177,
+      "characters_scanned": 177,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase5_20261213_115650\\configs\\model.json",
+      "size_bytes": 287,
+      "characters_scanned": 274,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\backups\\phase5_20261213_115650\\configs\\training.json",
+      "size_bytes": 200,
+      "characters_scanned": 190,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\config.json",
+      "size_bytes": 853,
+      "characters_scanned": 819,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\generation_config.json",
+      "size_bytes": 226,
+      "characters_scanned": 216,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\tokenizer.json",
+      "size_bytes": 1038601,
+      "characters_scanned": 1019643,
+      "mojibake_counts": {
+        "Â": 105,
+        "Ã": 13
+      },
+      "examples": [
+        {
+          "line": 216,
+          "pattern": "Â",
+          "text": "\"Â\": 124,"
+        },
+        {
+          "line": 217,
+          "pattern": "Ã",
+          "text": "\"Ã\": 125,"
+        },
+        {
+          "line": 449,
+          "pattern": "Ã",
+          "text": "\"ÃĹ\": 357,"
+        },
+        {
+          "line": 471,
+          "pattern": "Ã",
+          "text": "\"ĠÃĹ\": 379,"
+        },
+        {
+          "line": 610,
+          "pattern": "Â",
+          "text": "\"Â°\": 518,"
+        },
+        {
+          "line": 625,
+          "pattern": "Â",
+          "text": "\"ĠÂ\": 533,"
+        },
+        {
+          "line": 809,
+          "pattern": "Â",
+          "text": "\"ĠÂ·\": 717,"
+        },
+        {
+          "line": 1479,
+          "pattern": "Â",
+          "text": "\"ĠÂµ\": 1387,"
+        }
+      ]
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final\\tokenizer_config.json",
+      "size_bytes": 240,
+      "characters_scanned": 231,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\config.json",
+      "size_bytes": 853,
+      "characters_scanned": 819,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\generation_config.json",
+      "size_bytes": 226,
+      "characters_scanned": 216,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\tokenizer.json",
+      "size_bytes": 1038601,
+      "characters_scanned": 1019643,
+      "mojibake_counts": {
+        "Â": 105,
+        "Ã": 13
+      },
+      "examples": [
+        {
+          "line": 216,
+          "pattern": "Â",
+          "text": "\"Â\": 124,"
+        },
+        {
+          "line": 217,
+          "pattern": "Ã",
+          "text": "\"Ã\": 125,"
+        },
+        {
+          "line": 449,
+          "pattern": "Ã",
+          "text": "\"ÃĹ\": 357,"
+        },
+        {
+          "line": 471,
+          "pattern": "Ã",
+          "text": "\"ĠÃĹ\": 379,"
+        },
+        {
+          "line": 610,
+          "pattern": "Â",
+          "text": "\"Â°\": 518,"
+        },
+        {
+          "line": 625,
+          "pattern": "Â",
+          "text": "\"ĠÂ\": 533,"
+        },
+        {
+          "line": 809,
+          "pattern": "Â",
+          "text": "\"ĠÂ·\": 717,"
+        },
+        {
+          "line": 1479,
+          "pattern": "Â",
+          "text": "\"ĠÂµ\": 1387,"
+        }
+      ]
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\tokenizer_config.json",
+      "size_bytes": 240,
+      "characters_scanned": 231,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1000\\trainer_state.json",
+      "size_bytes": 20416,
+      "characters_scanned": 19666,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\config.json",
+      "size_bytes": 853,
+      "characters_scanned": 819,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\generation_config.json",
+      "size_bytes": 226,
+      "characters_scanned": 216,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\tokenizer.json",
+      "size_bytes": 1038601,
+      "characters_scanned": 1019643,
+      "mojibake_counts": {
+        "Â": 105,
+        "Ã": 13
+      },
+      "examples": [
+        {
+          "line": 216,
+          "pattern": "Â",
+          "text": "\"Â\": 124,"
+        },
+        {
+          "line": 217,
+          "pattern": "Ã",
+          "text": "\"Ã\": 125,"
+        },
+        {
+          "line": 449,
+          "pattern": "Ã",
+          "text": "\"ÃĹ\": 357,"
+        },
+        {
+          "line": 471,
+          "pattern": "Ã",
+          "text": "\"ĠÃĹ\": 379,"
+        },
+        {
+          "line": 610,
+          "pattern": "Â",
+          "text": "\"Â°\": 518,"
+        },
+        {
+          "line": 625,
+          "pattern": "Â",
+          "text": "\"ĠÂ\": 533,"
+        },
+        {
+          "line": 809,
+          "pattern": "Â",
+          "text": "\"ĠÂ·\": 717,"
+        },
+        {
+          "line": 1479,
+          "pattern": "Â",
+          "text": "\"ĠÂµ\": 1387,"
+        }
+      ]
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\tokenizer_config.json",
+      "size_bytes": 240,
+      "characters_scanned": 231,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1500\\trainer_state.json",
+      "size_bytes": 30182,
+      "characters_scanned": 29074,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\config.json",
+      "size_bytes": 853,
+      "characters_scanned": 819,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\generation_config.json",
+      "size_bytes": 226,
+      "characters_scanned": 216,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\tokenizer.json",
+      "size_bytes": 1038601,
+      "characters_scanned": 1019643,
+      "mojibake_counts": {
+        "Â": 105,
+        "Ã": 13
+      },
+      "examples": [
+        {
+          "line": 216,
+          "pattern": "Â",
+          "text": "\"Â\": 124,"
+        },
+        {
+          "line": 217,
+          "pattern": "Ã",
+          "text": "\"Ã\": 125,"
+        },
+        {
+          "line": 449,
+          "pattern": "Ã",
+          "text": "\"ÃĹ\": 357,"
+        },
+        {
+          "line": 471,
+          "pattern": "Ã",
+          "text": "\"ĠÃĹ\": 379,"
+        },
+        {
+          "line": 610,
+          "pattern": "Â",
+          "text": "\"Â°\": 518,"
+        },
+        {
+          "line": 625,
+          "pattern": "Â",
+          "text": "\"ĠÂ\": 533,"
+        },
+        {
+          "line": 809,
+          "pattern": "Â",
+          "text": "\"ĠÂ·\": 717,"
+        },
+        {
+          "line": 1479,
+          "pattern": "Â",
+          "text": "\"ĠÂµ\": 1387,"
+        }
+      ]
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\tokenizer_config.json",
+      "size_bytes": 240,
+      "characters_scanned": 231,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\checkpoint-1590\\trainer_state.json",
+      "size_bytes": 32084,
+      "characters_scanned": 30905,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\training\\trainer_state.json",
+      "size_bytes": 32336,
+      "characters_scanned": 31148,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\configs\\model.json",
+      "size_bytes": 359,
+      "characters_scanned": 343,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\configs\\training.json",
+      "size_bytes": 200,
+      "characters_scanned": 190,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\datasets\\processed\\rahl_train.txt",
+      "size_bytes": 2115714,
+      "characters_scanned": 2033246,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\datasets\\raw\\rahl_training.txt",
+      "size_bytes": 2115714,
+      "characters_scanned": 2033246,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\datasets\\validation\\rahl_validation.txt",
+      "size_bytes": 106684,
+      "characters_scanned": 103037,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\docs\\RAHL_FULL_AUDIT_20261215_001057.txt",
+      "size_bytes": 61702,
+      "characters_scanned": 59377,
+      "mojibake_counts": {
+        "�": 1,
+        "Â": 1,
+        "Ã": 1
+      },
+      "examples": [
+        {
+          "line": 929,
+          "pattern": "�",
+          "text": "DECODED: Unicode: α β γ Δ θ λ μ π Ω ± × ÷ �<|unk|> ∞ →"
+        },
+        {
+          "line": 1214,
+          "pattern": "Â",
+          "text": "\"Â\": 124,"
+        },
+        {
+          "line": 1215,
+          "pattern": "Ã",
+          "text": "\"Ã\": 125,"
+        }
+      ]
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\rahl\\tokenizer\\tokenizer.json",
+      "size_bytes": 1038220,
+      "characters_scanned": 1019262,
+      "mojibake_counts": {
+        "Â": 105,
+        "Ã": 13
+      },
+      "examples": [
+        {
+          "line": 191,
+          "pattern": "Â",
+          "text": "\"Â\": 124,"
+        },
+        {
+          "line": 192,
+          "pattern": "Ã",
+          "text": "\"Ã\": 125,"
+        },
+        {
+          "line": 424,
+          "pattern": "Ã",
+          "text": "\"ÃĹ\": 357,"
+        },
+        {
+          "line": 446,
+          "pattern": "Ã",
+          "text": "\"ĠÃĹ\": 379,"
+        },
+        {
+          "line": 585,
+          "pattern": "Â",
+          "text": "\"Â°\": 518,"
+        },
+        {
+          "line": 600,
+          "pattern": "Â",
+          "text": "\"ĠÂ\": 533,"
+        },
+        {
+          "line": 784,
+          "pattern": "Â",
+          "text": "\"ĠÂ·\": 717,"
+        },
+        {
+          "line": 1454,
+          "pattern": "Â",
+          "text": "\"ĠÂµ\": 1387,"
+        }
+      ]
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\requirements.txt",
+      "size_bytes": 119,
+      "characters_scanned": 119,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\extracted\\physics\\university_physics_v1.txt",
+      "size_bytes": 2431209,
+      "characters_scanned": 2337475,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\extracted\\physics\\university_physics_v1_pages.jsonl",
+      "size_bytes": 2471931,
+      "characters_scanned": 2434581,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\owner_recognition_v1.jsonl",
+      "size_bytes": 6030,
+      "characters_scanned": 6030,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\owner_recognition_v2.jsonl",
+      "size_bytes": 50601,
+      "characters_scanned": 50501,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics\\processing_report.json",
+      "size_bytes": 407,
+      "characters_scanned": 395,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics\\university_physics_v1_chunks.jsonl",
+      "size_bytes": 2321938,
+      "characters_scanned": 2286861,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\processing_report.json",
+      "size_bytes": 1518,
+      "characters_scanned": 1432,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\quality_control\\quality_issues.jsonl",
+      "size_bytes": 6199,
+      "characters_scanned": 6071,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\quality_control\\quality_report.json",
+      "size_bytes": 1679,
+      "characters_scanned": 1585,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\processed\\physics_v2\\university_physics_v2_chunks.jsonl",
+      "size_bytes": 2531782,
+      "characters_scanned": 2493086,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\science_math_v1.jsonl",
+      "size_bytes": 5051,
+      "characters_scanned": 5037,
+      "mojibake_counts": {},
+      "examples": []
+    },
+    {
+      "file": "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\validation\\owner_recognition_eval_v1.jsonl",
+      "size_bytes": 1336,
+      "characters_scanned": 1336,
+      "mojibake_counts": {},
+      "examples": []
+    }
+  ],
+  "pdf_files": [
+    "C:\\Users\\LENAH GESARE\\Downloads\\RAHL-TRAINING\\datasets\\source_materials\\physics\\University_Physics_Volume_1.pdf"
+  ]
+}

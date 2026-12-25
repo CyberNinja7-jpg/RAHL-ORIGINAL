@@ -1,0 +1,14 @@
+RAHL ARCHITECTURE — THIRD-PARTY ATTRIBUTION
+
+This implementation is derived from the Qwen3.5 architecture implementation
+distributed in the Hugging Face Transformers library.
+
+The architecture identifiers and model class names have been adapted for
+the RAHL project. The underlying architecture operations have not been
+intentionally redesigned by this adaptation.
+
+Original copyright notices are retained in the source files.
+The original Apache License 2.0 is included when available.
+
+No pretrained Qwen model weights are included in this package.
+RAHL model weights must be independently initialized and trained.

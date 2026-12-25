@@ -1,0 +1,2028 @@
+
+==============================================================================
+1. PROJECT STRUCTURE
+==============================================================================
+OK       rahl
+OK       rahl/model
+OK       rahl/tokenizer
+OK       rahl/training
+OK       rahl/data
+OK       rahl/evaluation
+OK       configs
+OK       datasets/raw
+OK       datasets/processed
+OK       datasets/tokenized
+OK       datasets/validation
+OK       checkpoints
+OK       experiments
+OK       tests
+OK       docs
+OK       scripts
+OK       archive
+
+==============================================================================
+2. GIT STATUS AND RECENT HISTORY
+==============================================================================
+COMMAND: git status --short --branch
+RETURN CODE: 129
+STDOUT:
+
+STDERR:
+error: unknown option `short --branch'
+usage: git status [<options>] [--] [<pathspec>...]
+
+    -v, --[no-]verbose    be verbose
+    -s, --[no-]short      show status concisely
+    -b, --[no-]branch     show branch information
+    --[no-]show-stash     show stash information
+    --[no-]ahead-behind   compute full ahead/behind values
+    --[no-]porcelain[=<version>]
+                          machine-readable output
+    --[no-]long           show status in long format (default)
+    -z, --[no-]null       terminate entries with NUL
+    -u, --[no-]untracked-files[=<mode>]
+                          show untracked files, optional modes: all, normal, no. (Default: all)
+    --[no-]ignored[=<mode>]
+                          show ignored files, optional modes: traditional, matching, no. (Default: traditional)
+    --[no-]ignore-submodules[=<when>]
+                          ignore changes to submodules, optional when: all, dirty, untracked. (Default: all)
+    --[no-]column[=<style>]
+                          list untracked files in columns
+    --no-renames          do not detect renames
+    --renames             opposite of --no-renames
+    -M, --find-renames[=<n>]
+                          detect renames, optionally set similarity index
+
+
+COMMAND: git log -6 --oneline
+RETURN CODE: 0
+STDOUT:
+79141b8 Train RAHL Native Tokenizer
+96b53ec Prepare and document RAHL training corpus
+a41e277 Establish RAHL native reusable model infrastructure
+973c464 Build RAHL Native Intelligence V1 foundation
+c49a42d Establish clean RAHL Original foundation
+
+STDERR:
+
+COMMAND: git diff --stat
+RETURN CODE: 0
+STDOUT:
+ configs/model.json     | 25 +++++++++-------
+ configs/training.json  | 16 +++++-----
+ rahl/training/train.py | 80 ++++++++++++++++++++++++++++++++++++++------------
+ 3 files changed, 83 insertions(+), 38 deletions(-)
+
+STDERR:
+
+COMMAND: git ls-files
+RETURN CODE: 0
+STDOUT:
+.gitignore
+README.md
+THIRD_PARTY_NOTICES.md
+archive/initial_prototype/__init__.py
+archive/initial_prototype/data/__init__.py
+archive/initial_prototype/data/dataset.py
+archive/initial_prototype/evaluation/__init__.py
+archive/initial_prototype/evaluation/evaluate.py
+archive/initial_prototype/model/__init__.py
+archive/initial_prototype/model/config.py
+archive/initial_prototype/model/layers.py
+archive/initial_prototype/model/network.py
+archive/initial_prototype/tokenizer/__init__.py
+archive/initial_prototype/tokenizer/native.py
+archive/initial_prototype/tokenizer/train.py
+archive/initial_prototype/training/__init__.py
+archive/initial_prototype/training/checkpoint.py
+archive/initial_prototype/training/train.py
+checkpoints/.gitkeep
+configs/model.json
+configs/training.json
+docs/RAHL_CORPUS_REPORT.md
+rahl/__init__.py
+rahl/data/__init__.py
+rahl/data/dataset.py
+rahl/evaluation/__init__.py
+rahl/evaluation/evaluate.py
+rahl/model/__init__.py
+rahl/model/config.py
+rahl/model/layers.py
+rahl/model/native_engine.py
+rahl/model/network.py
+rahl/tokenizer/__init__.py
+rahl/tokenizer/native.py
+rahl/tokenizer/native_tokenizer.py
+rahl/tokenizer/tokenizer.json
+rahl/tokenizer/train.py
+rahl/training/__init__.py
+rahl/training/checkpoint.py
+rahl/training/train.py
+requirements.txt
+scripts/prepare_corpus.py
+tests/test_model.py
+
+STDERR:
+
+
+==============================================================================
+3. SOURCE CODE INVENTORY AND REVIEW
+==============================================================================
+
+--- rahl/model/native_engine.py ---
+import json
+from pathlib import Path
+
+import torch
+from transformers import GPT2Config, GPT2LMHeadModel
+
+
+class RahlNativeEngine:
+
+    def __init__(self, config_path):
+        config_data = json.loads(
+            Path(config_path).read_text(encoding="utf-8")
+        )
+
+        config = GPT2Config(**config_data)
+
+        # Fresh initialization: no pretrained weights.
+        self.model = GPT2LMHeadModel(config)
+
+    def parameters(self):
+        return self.model.parameters()
+
+    def forward(self, input_ids, labels=None):
+        return self.model(
+            input_ids=input_ids,
+            labels=labels
+        )
+
+    def save(self, destination):
+        self.model.save_pretrained(
+            destination,
+            safe_serialization=True
+        )
+
+    @property
+    def parameter_count(self):
+        return sum(
+            p.numel() for p in self.model.parameters()
+        )
+
+
+--- rahl/tokenizer/native_tokenizer.py ---
+from pathlib import Path
+
+from tokenizers import Tokenizer
+from tokenizers.models import BPE
+from tokenizers.trainers import BpeTrainer
+from tokenizers.pre_tokenizers import ByteLevel
+from tokenizers.decoders import ByteLevel as ByteLevelDecoder
+from transformers import PreTrainedTokenizerFast
+
+
+class RahlNativeTokenizer:
+
+    SPECIAL_TOKENS = [
+        "<|pad|>",
+        "<|unk|>",
+        "<|bos|>",
+        "<|eos|>"
+    ]
+
+    @classmethod
+    def train(cls, documents, destination, vocab_size=16000):
+
+        tokenizer = Tokenizer(
+            BPE(unk_token="<|unk|>")
+        )
+
+        tokenizer.pre_tokenizer = ByteLevel(
+            add_prefix_space=False
+        )
+
+        tokenizer.decoder = ByteLevelDecoder()
+
+        trainer = BpeTrainer(
+            vocab_size=vocab_size,
+            min_frequency=2,
+            special_tokens=cls.SPECIAL_TOKENS
+        )
+
+        tokenizer.train(
+            [str(Path(p)) for p in documents],
+            trainer
+        )
+
+        destination = Path(destination)
+        destination.mkdir(parents=True, exist_ok=True)
+
+        tokenizer.save(
+            str(destination / "tokenizer.json")
+        )
+
+        return cls.load(destination)
+
+    @staticmethod
+    def load(directory):
+
+        directory = Path(directory)
+
+        return PreTrainedTokenizerFast(
+            tokenizer_file=str(
+                directory / "tokenizer.json"
+            ),
+            pad_token="<|pad|>",
+            unk_token="<|unk|>",
+            bos_token="<|bos|>",
+            eos_token="<|eos|>"
+        )
+
+
+--- rahl/tokenizer/train.py ---
+from pathlib import Path
+
+from rahl.tokenizer.native_tokenizer import RahlNativeTokenizer
+
+documents = list(
+    Path("datasets/raw").rglob("*.txt")
+)
+
+if not documents:
+    raise SystemExit(
+        "Add training documents to datasets/raw first."
+    )
+
+tokenizer = RahlNativeTokenizer.train(
+    documents,
+    "rahl/tokenizer",
+    vocab_size=16000
+)
+
+print("RAHL tokenizer created.")
+print("Vocabulary size:", len(tokenizer))
+
+
+--- rahl/training/train.py ---
+import json
+from pathlib import Path
+
+import torch
+from torch.utils.data import Dataset
+
+from transformers import (
+    Trainer,
+    TrainingArguments,
+    DataCollatorForLanguageModeling
+)
+
+from rahl.model.native_engine import RahlNativeEngine
+from rahl.tokenizer.native_tokenizer import RahlNativeTokenizer
+
+
+class RahlDataset(Dataset):
+
+    def __init__(self, documents, tokenizer, sequence_length):
+        self.examples = []
+
+        for document in documents:
+            text = Path(document).read_text(
+                encoding="utf-8",
+                errors="replace"
+            )
+
+            tokens = tokenizer.encode(
+                text,
+                add_special_tokens=False
+            )
+
+            for start in range(
+                0,
+                len(tokens) - sequence_length + 1,
+                sequence_length
+            ):
+                self.examples.append(
+                    tokens[start:start + sequence_length]
+                )
+
+        if not self.examples:
+            raise ValueError(
+                "Dataset is empty or too small for the configured sequence length."
+            )
+
+    def __len__(self):
+        return len(self.examples)
+
+    def __getitem__(self, index):
+        return {
+            "input_ids": torch.tensor(
+                self.examples[index],
+                dtype=torch.long
+            )
+        }
+
+
+def main():
+
+    config = json.loads(
+        Path("configs/training.json").read_text(encoding="utf-8")
+    )
+
+    tokenizer = RahlNativeTokenizer.load("rahl/tokenizer")
+
+    model = RahlNativeEngine(
+        "configs/model.json"
+    ).model
+
+    if model.get_input_embeddings().weight.shape[0] != len(tokenizer):
+        raise ValueError("Model and tokenizer vocabulary sizes do not match.")
+
+    train_documents = list(
+        Path("datasets/processed").rglob("*.txt")
+    )
+
+    validation_documents = list(
+        Path("datasets/validation").rglob("*.txt")
+    )
+
+    if not train_documents:
+        raise FileNotFoundError("No training documents found.")
+
+    if not validation_documents:
+        raise FileNotFoundError("No validation documents found.")
+
+    train_dataset = RahlDataset(
+        train_documents,
+        tokenizer,
+        config["sequence_length"]
+    )
+
+    eval_dataset = RahlDataset(
+        validation_documents,
+        tokenizer,
+        config["sequence_length"]
+    )
+
+    collator = DataCollatorForLanguageModeling(
+        tokenizer=tokenizer,
+        mlm=False
+    )
+
+    checkpoint_steps = config["checkpoint_steps"]
+
+    arguments = TrainingArguments(
+        output_dir="checkpoints/training",
+        learning_rate=config["learning_rate"],
+        per_device_train_batch_size=config["batch_size"],
+        per_device_eval_batch_size=config["batch_size"],
+        num_train_epochs=config["epochs"],
+        weight_decay=config["weight_decay"],
+        max_steps=config["max_steps"],
+        eval_strategy="steps",
+        eval_steps=checkpoint_steps,
+        save_strategy="steps",
+        save_steps=checkpoint_steps,
+        save_total_limit=3,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        logging_strategy="steps",
+        logging_steps=10,
+        report_to="none",
+        seed=config["seed"],
+        use_cpu=not torch.cuda.is_available(),
+        dataloader_num_workers=0
+    )
+
+    trainer = Trainer(
+        model=model,
+        args=arguments,
+        train_dataset=train_dataset,
+        eval_dataset=eval_dataset,
+        data_collator=collator
+    )
+
+    from transformers.trainer_utils import get_last_checkpoint
+
+    last_checkpoint = get_last_checkpoint("checkpoints/training")
+
+    if last_checkpoint:
+        print(f"Resuming RAHL from: {last_checkpoint}")
+    else:
+        print("Starting fresh RAHL training.")
+
+    trainer.train(resume_from_checkpoint=last_checkpoint)
+
+    trainer.save_model("checkpoints/rahl-final")
+    tokenizer.save_pretrained("checkpoints/rahl-final")
+
+    trainer.save_state()
+
+    print("RAHL training completed.")
+    print("Final model: checkpoints/rahl-final")
+
+
+if __name__ == "__main__":
+    main()
+
+
+--- configs/model.json ---
+{
+    "model_type": "gpt2",
+    "vocab_size": 14988,
+    "n_positions": 512,
+    "n_embd": 256,
+    "n_layer": 6,
+    "n_head": 8,
+    "activation_function": "gelu_new",
+    "resid_pdrop": 0.1,
+    "embd_pdrop": 0.1,
+    "attn_pdrop": 0.1,
+    "tie_word_embeddings": true,
+    "bos_token_id": 2,
+    "eos_token_id": 3,
+    "pad_token_id": 0
+}
+
+
+--- configs/training.json ---
+{
+    "seed": 42,
+    "learning_rate": 0.0003,
+    "batch_size": 2,
+    "epochs": 3,
+    "weight_decay": 0.01,
+    "max_steps": -1,
+    "sequence_length": 512,
+    "checkpoint_steps": 500
+}
+
+
+--- scripts/prepare_corpus.py ---
+import json
+import re
+import hashlib
+import random
+from pathlib import Path
+from collections import Counter
+
+SOURCE = Path(
+    "C:/Users/LENAH GESARE/Downloads/RAHL-TRAINING/"
+    "datasets/processed/physics/university_physics_v1_chunks.jsonl"
+)
+
+RAW = Path("datasets/raw/rahl_training.txt")
+TRAIN = Path("datasets/processed/rahl_train.txt")
+VALIDATION = Path("datasets/validation/rahl_validation.txt")
+REPORT = Path("docs/RAHL_CORPUS_REPORT.md")
+
+random.seed(42)
+
+if not SOURCE.exists():
+    raise SystemExit(f"Source dataset not found: {SOURCE}")
+
+TEXT_KEYS = {
+    "text", "content", "chunk", "chunk_text",
+    "body", "paragraph", "section_text"
+}
+
+def extract_text(obj):
+    candidates = []
+
+    def walk(value, key=""):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                walk(v, str(k).lower())
+        elif isinstance(value, list):
+            for item in value:
+                walk(item, key)
+        elif isinstance(value, str):
+            if key in TEXT_KEYS and len(value.strip()) >= 80:
+                candidates.append(value)
+    walk(obj)
+
+    if candidates:
+        return max(candidates, key=len)
+
+    # Fallback: use the longest substantial string, excluding metadata.
+    strings = []
+
+    def fallback(value, key=""):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                fallback(v, str(k).lower())
+        elif isinstance(value, list):
+            for item in value:
+                fallback(item, key)
+        elif isinstance(value, str):
+            if key not in {
+                "id", "source", "filename", "file",
+                "chapter_id", "page", "url"
+            } and len(value.strip()) >= 200:
+                strings.append(value)
+
+    fallback(obj)
+    return max(strings, key=len) if strings else ""
+
+def clean_text(text):
+    text = text.replace("\x00", " ")
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+print("========== RAHL CORPUS PREPARATION ==========")
+print("Source:", SOURCE)
+
+records = 0
+rejected = 0
+texts = []
+seen = set()
+
+with SOURCE.open("r", encoding="utf-8") as source:
+    for line_number, line in enumerate(source, 1):
+        if not line.strip():
+            continue
+
+        records += 1
+
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            rejected += 1
+            continue
+
+        text = clean_text(extract_text(item))
+
+        if len(text) < 100:
+            rejected += 1
+            continue
+
+        fingerprint = hashlib.sha256(
+            re.sub(r"\s+", " ", text.lower()).encode("utf-8")
+        ).hexdigest()
+
+        if fingerprint in seen:
+            continue
+
+        seen.add(fingerprint)
+        texts.append(text)
+
+if len(texts) < 2:
+    raise SystemExit(
+        "Not enough usable unique text records. "
+        "Inspect the source JSONL structure before proceeding."
+    )
+
+random.shuffle(texts)
+
+split_index = max(1, int(len(texts) * 0.95))
+split_index = min(split_index, len(texts) - 1)
+
+training_texts = texts[:split_index]
+validation_texts = texts[split_index:]
+
+def save_text(path, items):
+    content = "\n\n".join(items).strip() + "\n"
+    path.write_text(content, encoding="utf-8")
+    return len(content), len(content.split())
+
+raw_chars, raw_words = save_text(RAW, training_texts)
+train_chars, train_words = save_text(TRAIN, training_texts)
+val_chars, val_words = save_text(VALIDATION, validation_texts)
+
+report = f"""# RAHL Native AI — Corpus Preparation Report
+
+## Source
+- File: university_physics_v1_chunks.jsonl
+- Source records: {records}
+- Rejected records: {rejected}
+- Unique usable text records: {len(texts)}
+
+## Dataset split
+- Training records: {len(training_texts)}
+- Validation records: {len(validation_texts)}
+- Training proportion: approximately 95%
+- Validation proportion: approximately 5%
+
+## Training corpus
+- Characters: {train_chars:,}
+- Words: {train_words:,}
+- Tokenizer input: datasets/raw/rahl_training.txt
+- Model training input: datasets/processed/rahl_train.txt
+- Validation input: datasets/validation/rahl_validation.txt
+
+## Scope
+This initial corpus contains physics educational material.
+It is not yet a comprehensive general-purpose language corpus.
+Additional properly licensed language, mathematics, science,
+programming and general knowledge sources must be added later.
+
+The original source file was not modified.
+"""
+
+REPORT.write_text(report, encoding="utf-8")
+
+print("\n========== RESULTS ==========")
+print("Source records:", records)
+print("Rejected records:", rejected)
+print("Unique usable records:", len(texts))
+print("Training records:", len(training_texts))
+print("Validation records:", len(validation_texts))
+print("Training words:", f"{train_words:,}")
+print("Validation words:", f"{val_words:,}")
+print("\nCreated:")
+for path in [RAW, TRAIN, VALIDATION, REPORT]:
+    print(f"{path} ({path.stat().st_size:,} bytes)")
+
+print("\nRAHL CORPUS PREPARATION COMPLETE")
+
+
+==============================================================================
+4. PYTHON FILE INVENTORY
+==============================================================================
+archive\initial_prototype\__init__.py | 62 bytes
+archive\initial_prototype\data\__init__.py | 0 bytes
+archive\initial_prototype\data\dataset.py | 1,269 bytes
+archive\initial_prototype\evaluation\__init__.py | 0 bytes
+archive\initial_prototype\evaluation\evaluate.py | 490 bytes
+archive\initial_prototype\model\__init__.py | 77 bytes
+archive\initial_prototype\model\config.py | 536 bytes
+archive\initial_prototype\model\layers.py | 3,378 bytes
+archive\initial_prototype\model\network.py | 2,605 bytes
+archive\initial_prototype\tokenizer\__init__.py | 35 bytes
+archive\initial_prototype\tokenizer\native.py | 1,553 bytes
+archive\initial_prototype\tokenizer\train.py | 433 bytes
+archive\initial_prototype\training\__init__.py | 0 bytes
+archive\initial_prototype\training\checkpoint.py | 691 bytes
+archive\initial_prototype\training\train.py | 3,036 bytes
+backups\phase4_20261213_115257\rahl\training\train.py | 2,696 bytes
+backups\phase4_final_20261213_115504\rahl\training\train.py | 2,696 bytes
+backups\phase5_20261213_115650\rahl\training\train.py | 2,865 bytes
+backups\phase5_pipeline_20261213_115919\train.py | 2,865 bytes
+backups\phase5_resume_20261213_120017\train.py | 3,989 bytes
+rahl\__init__.py | 62 bytes
+rahl\data\__init__.py | 0 bytes
+rahl\data\dataset.py | 1,269 bytes
+rahl\evaluation\__init__.py | 0 bytes
+rahl\evaluation\evaluate.py | 543 bytes
+rahl\model\__init__.py | 77 bytes
+rahl\model\config.py | 536 bytes
+rahl\model\layers.py | 3,378 bytes
+rahl\model\native_engine.py | 897 bytes
+rahl\model\network.py | 2,605 bytes
+rahl\tokenizer\__init__.py | 35 bytes
+rahl\tokenizer\native.py | 1,553 bytes
+rahl\tokenizer\native_tokenizer.py | 1,553 bytes
+rahl\tokenizer\train.py | 430 bytes
+rahl\training\__init__.py | 0 bytes
+rahl\training\checkpoint.py | 691 bytes
+rahl\training\train.py | 4,305 bytes
+scripts\prepare_corpus.py | 5,232 bytes
+tests\test_model.py | 1,054 bytes
+
+==============================================================================
+5. CONFIGURATION VALIDATION
+==============================================================================
+configs/model.json: VALID JSON
+{
+  "model_type": "gpt2",
+  "vocab_size": 14988,
+  "n_positions": 512,
+  "n_embd": 256,
+  "n_layer": 6,
+  "n_head": 8,
+  "activation_function": "gelu_new",
+  "resid_pdrop": 0.1,
+  "embd_pdrop": 0.1,
+  "attn_pdrop": 0.1,
+  "tie_word_embeddings": true,
+  "bos_token_id": 2,
+  "eos_token_id": 3,
+  "pad_token_id": 0
+}
+configs/training.json: VALID JSON
+{
+  "seed": 42,
+  "learning_rate": 0.0003,
+  "batch_size": 2,
+  "epochs": 3,
+  "weight_decay": 0.01,
+  "max_steps": -1,
+  "sequence_length": 512,
+  "checkpoint_steps": 500
+}
+
+==============================================================================
+6. TRAINING CORPUS AUDIT
+==============================================================================
+
+FILE: datasets\raw\rahl_training.txt
+Bytes: 2,115,714
+Characters: 2,033,246
+Words (approx): 378,186
+Lines: 49,235
+Replacement characters: 0
+Suspicious encoding patterns: {'Γ': 3}
+First 1,200 characters:
+9.2
+With these definitions, the change of momentum of the phone during the collision with the floor is
+mΔ v→= m⎛
+⎝v→
+2 −v→
+1
+⎞
+⎠.
+Since we assume the phone doesn’t bounce at all when it hits the floor (or at least, the bounce height is negligible),
+then
+v→
+2 is zero, so
+mΔ v→
+= m⎡
+⎣0 −⎛
+⎝−v1 j^⎞
+⎠
+⎤
+⎦
+mΔ v→
+= +mv1 j^.
+We can get the speed of the phone just before it hits the floor using either kinematics or conservation of energy.
+We’ll use conservation of energy here; you should re-do this part of the problem using kinematics and prove that
+you get the same answer.
+First, define the zero of potential energy to be located at the floor. Conservation of energy then gives us:
+Ei = E1
+Ki + Ui = K1 + U1
+1
+2mvi
+2 + mghdrop =
+1
+2mv1
+2 + mghfloo .
+Defining hfloo = 0 and using
+v→
+i = (0 m/s) j^ gives
+1
+2mv1
+2 = mghdrop
+v1 = ± 2ghdrop.
+Because v1 is a vector magnitude, it must be positive. Thus, mΔv = mv1 = m 2ghdrop . Inserting this result
+into the expression for force gives
+F→
+= Δ p→
+Δt
+= mΔ v→
+Δt
+= +mv1 j^
+Δt
+= m 2gh
+Δt
+j^.
+Finally, we need to estimate the collision time. One common way to estimate a collision time is to calculate how
+long the object would take to travel its own length. T
+
+FILE: datasets\processed\rahl_train.txt
+Bytes: 2,115,714
+Characters: 2,033,246
+Words (approx): 378,186
+Lines: 49,235
+Replacement characters: 0
+Suspicious encoding patterns: {'Γ': 3}
+First 1,200 characters:
+9.2
+With these definitions, the change of momentum of the phone during the collision with the floor is
+mΔ v→= m⎛
+⎝v→
+2 −v→
+1
+⎞
+⎠.
+Since we assume the phone doesn’t bounce at all when it hits the floor (or at least, the bounce height is negligible),
+then
+v→
+2 is zero, so
+mΔ v→
+= m⎡
+⎣0 −⎛
+⎝−v1 j^⎞
+⎠
+⎤
+⎦
+mΔ v→
+= +mv1 j^.
+We can get the speed of the phone just before it hits the floor using either kinematics or conservation of energy.
+We’ll use conservation of energy here; you should re-do this part of the problem using kinematics and prove that
+you get the same answer.
+First, define the zero of potential energy to be located at the floor. Conservation of energy then gives us:
+Ei = E1
+Ki + Ui = K1 + U1
+1
+2mvi
+2 + mghdrop =
+1
+2mv1
+2 + mghfloo .
+Defining hfloo = 0 and using
+v→
+i = (0 m/s) j^ gives
+1
+2mv1
+2 = mghdrop
+v1 = ± 2ghdrop.
+Because v1 is a vector magnitude, it must be positive. Thus, mΔv = mv1 = m 2ghdrop . Inserting this result
+into the expression for force gives
+F→
+= Δ p→
+Δt
+= mΔ v→
+Δt
+= +mv1 j^
+Δt
+= m 2gh
+Δt
+j^.
+Finally, we need to estimate the collision time. One common way to estimate a collision time is to calculate how
+long the object would take to travel its own length. T
+
+FILE: datasets\validation\rahl_validation.txt
+Bytes: 106,684
+Characters: 103,037
+Words (approx): 19,250
+Lines: 2,361
+Replacement characters: 0
+Suspicious encoding patterns: {}
+First 1,200 characters:
+Problem-Solving Strategy: Conservation of Momentum
+Using conservation of momentum requires four basic steps. The first step is crucial:
+1.
+Identify a closed system (total mass is constant, no net external force acts on the system).
+2.
+Write down an expression representing the total momentum of the system before the “event” (explosion or
+collision).
+3.
+Write down an expression representing the total momentum of the system after the “event.”
+4.
+Set these two expressions equal to each other, and solve this equation for the desired quantity.
+Example 9.6
+Colliding Carts
+Two carts in a physics lab roll on a level track, with negligible friction. These carts have small magnets at their
+ends, so that when they collide, they stick together (Figure 9.16). The first cart has a mass of 675 grams and is
+rolling at 0.75 m/s to the right; the second has a mass of 500 grams and is rolling at 1.33 m/s, also to the right.
+After the collision, what is the velocity of the two joined carts?
+Figure 9.16 Two lab carts collide and stick together after the collision.
+Strategy
+We have a collision. We’re given masses and initial velocities; we’re asked for the final velocity. This all suggests
+using conserva
+
+Train unique lines: 34,680
+Validation unique lines: 1,965
+Exact overlapping lines: 314
+Overlap examples: ['', 'resultant vector', '→+ 3 C', 'Significance', '102', 'Chapter 2 | Vectors', '•', '→', 'C', 'aC = v2', '⎝4', '2π', '⎦i^', 'i.', '60.']
+
+==============================================================================
+7. ORIGINAL SOURCE FILE DISCOVERY
+==============================================================================
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\source_materials\physics\University_Physics_Volume_1.pdf | 99,580,638 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\owner_recognition_v1.jsonl | 6,030 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\owner_recognition_v2.jsonl | 50,601 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\science_math_v1.jsonl | 5,051 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\validation\owner_recognition_eval_v1.jsonl | 1,336 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\processed\physics\university_physics_v1_chunks.jsonl | 2,321,938 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\processed\physics_v2\university_physics_v2_chunks.jsonl | 2,531,782 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\processed\physics_v2\quality_control\quality_issues.jsonl | 6,199 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\extracted\physics\university_physics_v1_pages.jsonl | 2,471,931 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\extracted\physics\university_physics_v1.txt | 2,431,209 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\processed\physics\processing_report.json | 407 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\processed\physics_v2\processing_report.json | 1,518 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-TRAINING\datasets\processed\physics_v2\quality_control\quality_report.json | 1,679 bytes
+Source files found: 13
+
+==============================================================================
+8. TOKENIZER AUDIT
+==============================================================================
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\rahl\tokenizer\tokenizer.json | 1,038,220 bytes
+SHA256: 2c5681fa02fb9ca1e8170ab169deaffcadf489e7d4e95e980a09e31558cef9d2
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\tokenizer.json | 1,038,601 bytes
+SHA256: e4128c2d8658ce49c8139ad4f2bc6a08a869e69bb9a516b3f2a3168c60c25771
+Tokenizer files byte-identical: False
+Loaded tokenizer vocabulary: 14,988
+Special tokens: {}
+Special token IDs: PAD=None, UNK=None, BOS=None, EOS=None
+
+TEXT: Hello, this is RAHL Native Intelligence.
+TOKENS: [8833, 217, 14, 336, 193, 595, 35, 42, 46, 306, 471, 553, 1403, 487, 221, 926, 16]
+DECODED: Hello, this is RAHL Native Intelligence.
+ROUND TRIP EXACT: True
+
+TEXT: Physics: force, energy, momentum and acceleration.
+TOKENS: [6389, 28, 250, 14, 361, 14, 627, 203, 398, 16]
+DECODED: Physics: force, energy, momentum and acceleration.
+ROUND TRIP EXACT: True
+
+TEXT: Equation: F = ma; E = mc²; ∑ x² ≥ 0.
+TOKENS: [2303, 28, 284, 201, 1495, 29, 299, 201, 10302, 124, 110, 29, 1445, 414, 124, 110, 5630, 327, 16]
+DECODED: Equation: F = ma; E = mc²; ∑ x² ≥ 0.
+ROUND TRIP EXACT: True
+
+TEXT: Unicode: α β γ Δ θ λ μ π Ω ± × ÷ √ ∞ →
+TOKENS: [2452, 215, 4117, 28, 1436, 2051, 4889, 890, 659, 1326, 373, 120, 1925, 373, 102, 1768, 379, 133, 125, 115, 863, 1, 7604, 2457]
+DECODED: Unicode: α β γ Δ θ λ μ π Ω ± × ÷ �<|unk|> ∞ →
+ROUND TRIP EXACT: False
+
+TEXT: Kenya: habari, lugha, elimu, teknolojia.
+TOKENS: [45, 177, 90, 66, 28, 218, 1029, 951, 14, 238, 681, 66, 14, 1132, 234, 86, 14, 1493, 1321, 80, 217, 75, 3410, 16]
+DECODED: Kenya: habari, lugha, elimu, teknolojia.
+ROUND TRIP EXACT: True
+
+TEXT: Programming: Python, JSON, API, machine learning.
+TOKENS: [3400, 12036, 6783, 28, 481, 5031, 170, 14, 914, 53, 1410, 14, 265, 50, 43, 14, 5697, 7099, 16]
+DECODED: Programming: Python, JSON, API, machine learning.
+ROUND TRIP EXACT: True
+
+Corpus sample tokens: 26,311
+Unknown token count: 0
+Unknown token percentage: 0.000000%
+
+==============================================================================
+9. MODEL CHECKPOINT AUDIT
+==============================================================================
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\config.json | 853 bytes
+{
+  "activation_function": "gelu_new",
+  "add_cross_attention": false,
+  "architectures": [
+    "GPT2LMHeadModel"
+  ],
+  "attn_pdrop": 0.1,
+  "bos_token_id": 2,
+  "dtype": "float32",
+  "embd_pdrop": 0.1,
+  "eos_token_id": 3,
+  "initializer_range": 0.02,
+  "layer_norm_epsilon": 1e-05,
+  "model_type": "gpt2",
+  "n_embd": 256,
+  "n_head": 8,
+  "n_inner": null,
+  "n_layer": 6,
+  "n_positions": 512,
+  "pad_token_id": 0,
+  "reorder_and_upcast_attn": false,
+  "resid_pdrop": 0.1,
+  "scale_attn_by_inverse_layer_idx": false,
+  "scale_attn_weights": true,
+  "summary_activation": null,
+  "summary_first_dropout": 0.1,
+  "summary_proj_to_labels": true,
+  "summary_type": "cls_index",
+  "summary_use_proj": true,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.27.1",
+  "use_cache": false,
+  "vocab_size": 14988
+}
+
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\generation_config.json | 226 bytes
+{
+  "_from_model_config": true,
+  "bos_token_id": 2,
+  "eos_token_id": 3,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 0,
+  "transformers_version": "5.27.1",
+  "use_cache": true
+}
+
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\model.safetensors | 34,835,784 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\tokenizer.json | 1,038,601 bytes
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [
+    {
+      "id": 0,
+      "content": "<|pad|>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 1,
+      "content": "<|unk|>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 2,
+      "content": "<|bos|>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 3,
+      "content": "<|eos|>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ],
+  "normalizer": null,
+  "pre_tokenizer": {
+    "type": "ByteLevel",
+    "add_prefix_space": false,
+    "trim_offsets": true,
+    "use_regex": true
+  },
+  "post_processor": {
+    "type": "TemplateProcessing",
+    "single": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      }
+    ],
+    "pair": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "B",
+          "type_id": 1
+        }
+      }
+    ],
+    "special_tokens": {}
+  },
+  "decoder": {
+    "type": "ByteLevel",
+    "add_prefix_space": true,
+    "trim_offsets": true,
+    "use_regex": true
+  },
+  "model": {
+    "type": "BPE",
+    "dropout": null,
+    "unk_token": "<|unk|>",
+    "continuing_subword_prefix": null,
+    "end_of_word_suffix": null,
+    "fuse_unk": false,
+    "byte_fallback": false,
+    "ignore_merges": false,
+    "vocab": {
+      "<|pad|>": 0,
+      "<|unk|>": 1,
+      "<|bos|>": 2,
+      "<|eos|>": 3,
+      "!": 4,
+      "#": 5,
+      "$": 6,
+      "%": 7,
+      "&": 8,
+      "'": 9,
+      "(": 10,
+      ")": 11,
+      "*": 12,
+      "+": 13,
+      ",": 14,
+      "-": 15,
+      ".": 16,
+      "/": 17,
+      "0": 18,
+      "1": 19,
+      "2": 20,
+      "3": 21,
+      "4": 22,
+      "5": 23,
+      "6": 24,
+      "7": 25,
+      "8": 26,
+      "9": 27,
+      ":": 28,
+      ";": 29,
+      "<": 30,
+      "=": 31,
+      ">": 32,
+      "?": 33,
+      "@": 34,
+      "A": 35,
+      "B": 36,
+      "C": 37,
+      "D": 38,
+      "E": 39,
+      "F": 40,
+      "G": 41,
+      "H": 42,
+      "I": 43,
+      "J": 44,
+      "K": 45,
+      "L": 46,
+      "M": 47,
+      "N": 48,
+      "O": 49,
+      "P": 50,
+      "Q": 51,
+      "R": 52,
+      "S": 53,
+      "T": 54,
+      "U": 55,
+      "V": 56,
+      "W": 57,
+      "X": 58,
+      "Y": 59,
+      "Z": 60,
+      "[": 61,
+      "]": 62,
+      "^": 63,
+      "_": 64,
+      "`": 65,
+      "a": 66,
+      "b": 67,
+      "c": 68,
+      "d": 69,
+      "e": 70,
+      "f": 71,
+      "g": 72,
+      "h": 73,
+      "i": 74,
+      "j": 75,
+      "k": 76,
+      "l": 77,
+      "m": 78,
+      "n": 79,
+      "o": 80,
+      "p": 81,
+      "q": 82,
+      "r": 83,
+      "s": 84,
+      "t": 85,
+      "u": 86,
+      "v": 87,
+      "w": 88,
+      "x": 89,
+      "y": 90,
+      "z": 91,
+      "|": 92,
+      "~": 93,
+      "¡": 94,
+      "¢": 95,
+      "£": 96,
+      "¤": 97,
+      "¥": 98,
+      "¦": 99,
+      "§": 100,
+      "¨": 101,
+      "©": 102,
+      "ª": 103,
+      "«": 104,
+      "¬": 105,
+      "®": 106,
+      "¯": 107,
+      "°": 108,
+      "±": 109,
+      "²": 110,
+      "³": 111,
+      "´": 112,
+      "µ": 113,
+      "¶": 114,
+      "·": 115,
+      "¸": 116,
+      "¹": 117,
+      "º": 118,
+      "»": 119,
+      "¼": 120,
+      "½": 121,
+      "¾": 122,
+      "¿": 123,
+      "Â": 124,
+      "Ã": 125,
+      "Å": 126,
+      "Î": 127,
+      "Ï": 128,
+      "â": 129,
+      "ï": 130,
+      "Ċ": 131,
+      "č": 132,
+      "Ġ": 133,
+      "Ģ": 134,
+      "ģ": 135,
+      "Ĥ": 136,
+      "ĥ": 137,
+      "Ħ": 138,
+      "ħ": 139,
+      "Ĩ": 140,
+      "ĩ": 141,
+      "Ī": 142,
+      "ī": 143,
+      "Ĭ": 144,
+      "ĭ": 145,
+      "Į": 146,
+      "İ": 147,
+      "ı": 148,
+      "ĳ": 149,
+      "Ĵ": 150,
+      "ĵ": 151,
+      "Ķ": 152,
+      "ķ": 153,
+      "Ĺ": 154,
+      "ĺ": 155,
+      "Ļ": 156,
+      "Ľ": 157,
+      "ľ": 158,
+      "Ŀ": 159,
+      "ŀ": 160,
+      "Ł": 161,
+      "ł": 162,
+      "Ń": 163,
+      "čĊ": 164,
+      "Ġt": 165,
+      "he": 166,
+      "Ġa": 167,
+      "Ġthe": 168,
+      "in": 169,
+      "on": 170,
+      "re": 171,
+      "ti": 172,
+      "Ġo": 173,
+      "er": 174,
+      "Ġs": 175,
+      "is": 176,
+      "en": 177,
+      "Ġf": 178,
+      "Ġof": 179,
+      "or": 180,
+      "Ġm": 181,
+      "it": 182,
+      "Ġc": 183,
+      "Ġw": 184,
+      "al": 185,
+      "tion": 186,
+      "at": 187,
+      "ce": 188,
+      "Ġp": 189,
+      "an": 190,
+      "ve": 191,
+      "Ġan": 192,
+      "Ġis": 193,
+      "Ġb": 194,
+      "Ġd": 195,
+      "Ġin": 196,
+      "ar": 197,
+      "le": 198,
+      "ing": 199,
+      "Ġto": 200,
+      "Ġ=": 201,
+      "ro": 202,
+      "Ġand": 203,
+      "ed": 204,
+      "es": 205,
+
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\tokenizer_config.json | 240 bytes
+{
+  "backend": "tokenizers",
+  "bos_token": "<|bos|>",
+  "eos_token": "<|eos|>",
+  "model_max_length": 1000000000000000019884624838656,
+  "pad_token": "<|pad|>",
+  "tokenizer_class": "TokenizersBackend",
+  "unk_token": "<|unk|>"
+}
+
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\training_args.bin | 5,265 bytes
+
+PyTorch version: 2.15.0+cpu
+CUDA available: False
+Model config: {'transformers_version': '5.27.1', 'architectures': ['GPT2LMHeadModel'], 'output_hidden_states': False, 'return_dict': True, 'dtype': 'float32', 'chunk_size_feed_forward': 0, 'is_encoder_decoder': False, 'id2label': {0: 'LABEL_0', 1: 'LABEL_1'}, 'label2id': {'LABEL_0': 0, 'LABEL_1': 1}, 'problem_type': None, 'vocab_size': 14988, 'n_positions': 512, 'n_embd': 256, 'n_layer': 6, 'n_head': 8, 'n_inner': None, 'activation_function': 'gelu_new', 'resid_pdrop': 0.1, 'embd_pdrop': 0.1, 'attn_pdrop': 0.1, 'layer_norm_epsilon': 1e-05, 'initializer_range': 0.02, 'summary_type': 'cls_index', 'summary_use_proj': True, 'summary_activation': None, 'summary_proj_to_labels': True, 'summary_first_dropout': 0.1, 'scale_attn_weights': True, 'use_cache': False, 'bos_token_id': 2, 'eos_token_id': 3, 'pad_token_id': 0, 'scale_attn_by_inverse_layer_idx': False, 'reorder_and_upcast_attn': False, 'add_cross_attention': False, 'tie_word_embeddings': True, '_name_or_path': 'C:\\Users\\LENAH GESARE\\Downloads\\RAHL-ORIGINAL\\checkpoints\\rahl-final', 'model_type': 'gpt2', 'output_attentions': False}
+Model loaded: YES
+Total parameters: 8,707,072
+Trainable parameters: 8,707,072
+Input embedding shape: (14988, 256)
+Output embedding shape: (14988, 256)
+Input/output embeddings share storage: True
+Non-finite weight tensors: []
+
+==============================================================================
+10. TRAINING PIPELINE REVIEW
+==============================================================================
+
+--- rahl/training/train.py ---
+import json
+from pathlib import Path
+
+import torch
+from torch.utils.data import Dataset
+
+from transformers import (
+    Trainer,
+    TrainingArguments,
+    DataCollatorForLanguageModeling
+)
+
+from rahl.model.native_engine import RahlNativeEngine
+from rahl.tokenizer.native_tokenizer import RahlNativeTokenizer
+
+
+class RahlDataset(Dataset):
+
+    def __init__(self, documents, tokenizer, sequence_length):
+        self.examples = []
+
+        for document in documents:
+            text = Path(document).read_text(
+                encoding="utf-8",
+                errors="replace"
+            )
+
+            tokens = tokenizer.encode(
+                text,
+                add_special_tokens=False
+            )
+
+            for start in range(
+                0,
+                len(tokens) - sequence_length + 1,
+                sequence_length
+            ):
+                self.examples.append(
+                    tokens[start:start + sequence_length]
+                )
+
+        if not self.examples:
+            raise ValueError(
+                "Dataset is empty or too small for the configured sequence length."
+            )
+
+    def __len__(self):
+        return len(self.examples)
+
+    def __getitem__(self, index):
+        return {
+            "input_ids": torch.tensor(
+                self.examples[index],
+                dtype=torch.long
+            )
+        }
+
+
+def main():
+
+    config = json.loads(
+        Path("configs/training.json").read_text(encoding="utf-8")
+    )
+
+    tokenizer = RahlNativeTokenizer.load("rahl/tokenizer")
+
+    model = RahlNativeEngine(
+        "configs/model.json"
+    ).model
+
+    if model.get_input_embeddings().weight.shape[0] != len(tokenizer):
+        raise ValueError("Model and tokenizer vocabulary sizes do not match.")
+
+    train_documents = list(
+        Path("datasets/processed").rglob("*.txt")
+    )
+
+    validation_documents = list(
+        Path("datasets/validation").rglob("*.txt")
+    )
+
+    if not train_documents:
+        raise FileNotFoundError("No training documents found.")
+
+    if not validation_documents:
+        raise FileNotFoundError("No validation documents found.")
+
+    train_dataset = RahlDataset(
+        train_documents,
+        tokenizer,
+        config["sequence_length"]
+    )
+
+    eval_dataset = RahlDataset(
+        validation_documents,
+        tokenizer,
+        config["sequence_length"]
+    )
+
+    collator = DataCollatorForLanguageModeling(
+        tokenizer=tokenizer,
+        mlm=False
+    )
+
+    checkpoint_steps = config["checkpoint_steps"]
+
+    arguments = TrainingArguments(
+        output_dir="checkpoints/training",
+        learning_rate=config["learning_rate"],
+        per_device_train_batch_size=config["batch_size"],
+        per_device_eval_batch_size=config["batch_size"],
+        num_train_epochs=config["epochs"],
+        weight_decay=config["weight_decay"],
+        max_steps=config["max_steps"],
+        eval_strategy="steps",
+        eval_steps=checkpoint_steps,
+        save_strategy="steps",
+        save_steps=checkpoint_steps,
+        save_total_limit=3,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        logging_strategy="steps",
+        logging_steps=10,
+        report_to="none",
+        seed=config["seed"],
+        use_cpu=not torch.cuda.is_available(),
+        dataloader_num_workers=0
+    )
+
+    trainer = Trainer(
+        model=model,
+        args=arguments,
+        train_dataset=train_dataset,
+        eval_dataset=eval_dataset,
+        data_collator=collator
+    )
+
+    from transformers.trainer_utils import get_last_checkpoint
+
+    last_checkpoint = get_last_checkpoint("checkpoints/training")
+
+    if last_checkpoint:
+        print(f"Resuming RAHL from: {last_checkpoint}")
+    else:
+        print("Starting fresh RAHL training.")
+
+    trainer.train(resume_from_checkpoint=last_checkpoint)
+
+    trainer.save_model("checkpoints/rahl-final")
+    tokenizer.save_pretrained("checkpoints/rahl-final")
+
+    trainer.save_state()
+
+    print("RAHL training completed.")
+    print("Final model: checkpoints/rahl-final")
+
+
+if __name__ == "__main__":
+    main()
+
+
+--- rahl\training\__init__.py ---
+
+
+--- rahl\training\checkpoint.py ---
+from pathlib import Path
+import torch
+
+
+def save_checkpoint(path, model, optimizer, step, config):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    torch.save({
+        "model": model.state_dict(),
+        "optimizer": optimizer.state_dict(),
+        "step": step,
+        "config": config.__dict__
+    }, path)
+
+
+def load_checkpoint(path, model, optimizer=None, device="cpu"):
+    checkpoint = torch.load(
+        path, map_location=device, weights_only=True
+    )
+
+    model.load_state_dict(checkpoint["model"])
+
+    if optimizer is not None:
+        optimizer.load_state_dict(checkpoint["optimizer"])
+
+    return checkpoint["step"]
+
+
+--- rahl\training\train.py ---
+import json
+from pathlib import Path
+
+import torch
+from torch.utils.data import Dataset
+
+from transformers import (
+    Trainer,
+    TrainingArguments,
+    DataCollatorForLanguageModeling
+)
+
+from rahl.model.native_engine import RahlNativeEngine
+from rahl.tokenizer.native_tokenizer import RahlNativeTokenizer
+
+
+class RahlDataset(Dataset):
+
+    def __init__(self, documents, tokenizer, sequence_length):
+        self.examples = []
+
+        for document in documents:
+            text = Path(document).read_text(
+                encoding="utf-8",
+                errors="replace"
+            )
+
+            tokens = tokenizer.encode(
+                text,
+                add_special_tokens=False
+            )
+
+            for start in range(
+                0,
+                len(tokens) - sequence_length + 1,
+                sequence_length
+            ):
+                self.examples.append(
+                    tokens[start:start + sequence_length]
+                )
+
+        if not self.examples:
+            raise ValueError(
+                "Dataset is empty or too small for the configured sequence length."
+            )
+
+    def __len__(self):
+        return len(self.examples)
+
+    def __getitem__(self, index):
+        return {
+            "input_ids": torch.tensor(
+                self.examples[index],
+                dtype=torch.long
+            )
+        }
+
+
+def main():
+
+    config = json.loads(
+        Path("configs/training.json").read_text(encoding="utf-8")
+    )
+
+    tokenizer = RahlNativeTokenizer.load("rahl/tokenizer")
+
+    model = RahlNativeEngine(
+        "configs/model.json"
+    ).model
+
+    if model.get_input_embeddings().weight.shape[0] != len(tokenizer):
+        raise ValueError("Model and tokenizer vocabulary sizes do not match.")
+
+    train_documents = list(
+        Path("datasets/processed").rglob("*.txt")
+    )
+
+    validation_documents = list(
+        Path("datasets/validation").rglob("*.txt")
+    )
+
+    if not train_documents:
+        raise FileNotFoundError("No training documents found.")
+
+    if not validation_documents:
+        raise FileNotFoundError("No validation documents found.")
+
+    train_dataset = RahlDataset(
+        train_documents,
+        tokenizer,
+        config["sequence_length"]
+    )
+
+    eval_dataset = RahlDataset(
+        validation_documents,
+        tokenizer,
+        config["sequence_length"]
+    )
+
+    collator = DataCollatorForLanguageModeling(
+        tokenizer=tokenizer,
+        mlm=False
+    )
+
+    checkpoint_steps = config["checkpoint_steps"]
+
+    arguments = TrainingArguments(
+        output_dir="checkpoints/training",
+        learning_rate=config["learning_rate"],
+        per_device_train_batch_size=config["batch_size"],
+        per_device_eval_batch_size=config["batch_size"],
+        num_train_epochs=config["epochs"],
+        weight_decay=config["weight_decay"],
+        max_steps=config["max_steps"],
+        eval_strategy="steps",
+        eval_steps=checkpoint_steps,
+        save_strategy="steps",
+        save_steps=checkpoint_steps,
+        save_total_limit=3,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        logging_strategy="steps",
+        logging_steps=10,
+        report_to="none",
+        seed=config["seed"],
+        use_cpu=not torch.cuda.is_available(),
+        dataloader_num_workers=0
+    )
+
+    trainer = Trainer(
+        model=model,
+        args=arguments,
+        train_dataset=train_dataset,
+        eval_dataset=eval_dataset,
+        data_collator=collator
+    )
+
+    from transformers.trainer_utils import get_last_checkpoint
+
+    last_checkpoint = get_last_checkpoint("checkpoints/training")
+
+    if last_checkpoint:
+        print(f"Resuming RAHL from: {last_checkpoint}")
+    else:
+        print("Starting fresh RAHL training.")
+
+    trainer.train(resume_from_checkpoint=last_checkpoint)
+
+    trainer.save_model("checkpoints/rahl-final")
+    tokenizer.save_pretrained("checkpoints/rahl-final")
+
+    trainer.save_state()
+
+    print("RAHL training completed.")
+    print("Final model: checkpoints/rahl-final")
+
+
+if __name__ == "__main__":
+    main()
+
+
+--- rahl\data\__init__.py ---
+
+
+--- rahl\data\dataset.py ---
+from pathlib import Path
+import torch
+from torch.utils.data import Dataset
+
+
+class RahlTextDataset(Dataset):
+
+    def __init__(self, files, tokenizer, sequence_length=512):
+        self.sequence_length = sequence_length
+        self.tokens = []
+
+        for file in files:
+            text = Path(file).read_text(
+                encoding="utf-8", errors="replace"
+            )
+
+            self.tokens.extend(tokenizer.encode(text))
+
+        self.tokens = torch.tensor(
+            self.tokens, dtype=torch.long
+        )
+
+        if len(self.tokens) <= sequence_length:
+            raise ValueError(
+                "Not enough tokens. Add more training text."
+            )
+
+    def __len__(self):
+        return (len(self.tokens) - 1) // self.sequence_length
+
+    def __getitem__(self, index):
+        start = index * self.sequence_length
+
+        chunk = self.tokens[
+            start:start + self.sequence_length + 1
+        ]
+
+        x = chunk[:-1]
+        y = chunk[1:]
+
+        if len(x) < self.sequence_length:
+            padding = self.sequence_length - len(x)
+            x = torch.nn.functional.pad(x, (0, padding))
+            y = torch.nn.functional.pad(y, (0, padding), value=-100)
+
+        return x, y
+
+
+==============================================================================
+11. TRAINING HISTORY AND CHECKPOINTS
+==============================================================================
+DIRECTORY: checkpoints\training\checkpoint-1000
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\config.json | 853 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\generation_config.json | 226 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\model.safetensors | 34,835,784 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\optimizer.pt | 69,718,731 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\rng_state.pth | 14,455 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\scheduler.pt | 1,465 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\tokenizer.json | 1,038,601 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\tokenizer_config.json | 240 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\trainer_state.json | 20,416 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1000\training_args.bin | 5,265 bytes
+DIRECTORY: checkpoints\training\checkpoint-1500
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\config.json | 853 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\generation_config.json | 226 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\model.safetensors | 34,835,784 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\optimizer.pt | 69,718,731 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\rng_state.pth | 14,455 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\scheduler.pt | 1,465 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\tokenizer.json | 1,038,601 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\tokenizer_config.json | 240 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\trainer_state.json | 30,182 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1500\training_args.bin | 5,265 bytes
+DIRECTORY: checkpoints\training\checkpoint-1590
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\config.json | 853 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\generation_config.json | 226 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\model.safetensors | 34,835,784 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\optimizer.pt | 69,718,731 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\rng_state.pth | 14,455 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\scheduler.pt | 1,465 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\tokenizer.json | 1,038,601 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\tokenizer_config.json | 240 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\trainer_state.json | 32,084 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\checkpoint-1590\training_args.bin | 5,265 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\trainer_state.json | 32,336 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\.gitkeep | 0 bytes
+DIRECTORY: checkpoints\rahl-final
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\config.json | 853 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\generation_config.json | 226 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\model.safetensors | 34,835,784 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\tokenizer.json | 1,038,601 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\tokenizer_config.json | 240 bytes
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\rahl-final\training_args.bin | 5,265 bytes
+DIRECTORY: checkpoints\training
+C:\Users\LENAH GESARE\Downloads\RAHL-ORIGINAL\checkpoints\training\trainer_state.json | 32,336 bytes
+
+==============================================================================
+12. EVALUATION AND TEST COVERAGE
+==============================================================================
+
+--- tests\test_model.py ---
+import unittest
+import torch
+
+from rahl.model import ModelConfig, RahlNativeTransformer
+
+
+class ModelTests(unittest.TestCase):
+
+    def setUp(self):
+        self.config = ModelConfig(
+            vocab_size=256,
+            d_model=64,
+            n_heads=4,
+            n_layers=2,
+            max_seq_len=32,
+            dropout=0.0
+        )
+
+        self.model = RahlNativeTransformer(self.config)
+
+    def test_output_shape(self):
+        x = torch.randint(0, 256, (2, 16))
+        logits, _ = self.model(x)
+
+        self.assertEqual(logits.shape, (2, 16, 256))
+
+    def test_training_loss(self):
+        x = torch.randint(0, 256, (2, 16))
+        y = torch.randint(0, 256, (2, 16))
+
+        _, loss = self.model(x, y)
+
+        self.assertTrue(torch.isfinite(loss))
+
+    def test_independent_weight_initialization(self):
+        self.assertEqual(
+            self.model.embedding.weight.data_ptr(),
+            self.model.output.weight.data_ptr()
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+--- rahl\evaluation\__init__.py ---
+
+
+--- rahl\evaluation\evaluate.py ---
+import math
+import torch
+
+
+@torch.no_grad()
+def evaluate(model, dataloader, device="cpu"):
+
+    model.eval()
+    losses = []
+
+    for batch in dataloader:
+        batch = batch.to(device)
+
+        output = model(
+            input_ids=batch,
+            labels=batch
+        )
+
+        losses.append(output.loss.item())
+
+    if not losses:
+        raise ValueError("Evaluation dataset is empty.")
+
+    loss = sum(losses) / len(losses)
+
+    model.train()
+
+    return {
+        "loss": loss,
+        "perplexity": math.exp(min(loss, 100))
+    }
+
+
+==============================================================================
+13. PYTHON ENVIRONMENT AND DEPENDENCIES
+==============================================================================
+COMMAND: C:\Users\LENAH GESARE\AppData\Local\Python\pythoncore-3.15-64\python.exe --version
+RETURN CODE: 0
+STDOUT:
+Python 3.15.2
+
+STDERR:
+
+COMMAND: C:\Users\LENAH GESARE\AppData\Local\Python\pythoncore-3.15-64\python.exe -m pip check
+RETURN CODE: 0
+STDOUT:
+No broken requirements found.
+
+STDERR:
+
+torch: 2.15.0+cpu
+transformers: 5.27.1
+tokenizers: 0.23.3
+datasets: 5.2.0
+accelerate: 1.16.0
+numpy: 2.5.5
+safetensors: 0.8.0
+
+==============================================================================
+14. HARDWARE AND RESOURCE PROFILE
+==============================================================================
+RAM total: 15.11 GB
+RAM available: 7.00 GB
+CPU logical cores: 4
+CPU physical cores: 2
+COMMAND: git --version
+RETURN CODE: 0
+STDOUT:
+git version 2.56.1.windows.1
+
+STDERR:
+
+
+==============================================================================
+15. EXISTING TEST SUITE EXECUTION
+==============================================================================
+COMMAND: C:\Users\LENAH GESARE\AppData\Local\Python\pythoncore-3.15-64\python.exe -m unittest discover -s tests -v
+RETURN CODE: 0
+STDOUT:
+
+STDERR:
+test_independent_weight_initialization (test_model.ModelTests.test_independent_weight_initialization) ... ok
+test_output_shape (test_model.ModelTests.test_output_shape) ... ok
+test_training_loss (test_model.ModelTests.test_training_loss) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.055s
+
+OK
+
+
+==============================================================================
+16. INDEPENDENCE AND CONFIGURATION SCAN
+==============================================================================
+
+==============================================================================
+17. DOCUMENTATION AND LICENSING
+==============================================================================
+
+--- README.md ---
+# RAHL ORIGINAL
+## RAHL Native Intelligence
+
+Power Through Knowledge. Control Through Code.
+
+An independently initialized language model.
+
+Components:
+- RAHL Native Engine
+- RAHL Native Tokenizer
+- RAHL Native Training
+- RAHL Native Evaluation
+
+Architecture implementation uses reusable open-source
+Transformer infrastructure.
+
+Tokenizer vocabulary is trained independently.
+
+All model weights are initialized independently.
+
+No pretrained model checkpoints are loaded.
+
+Initial vocabulary target: 16,000.
+
+Initial context target: 512.
+
+Training data must be independently curated and lawfully obtained.
+
+MISSING: LICENSE
+MISSING: NOTICE
+MISSING: pyproject.toml
+
+--- requirements.txt ---
+torch>=2.6.0
+transformers>=4.50.0
+tokenizers>=0.21.0
+datasets>=3.0.0
+accelerate>=1.0.0
+numpy>=2.0.0
+safetensors>=0.5.0
+
+MISSING: requirements-dev.txt
+
+--- docs/RAHL_CORPUS_REPORT.md ---
+# RAHL Native AI — Corpus Preparation Report
+
+## Source
+- File: university_physics_v1_chunks.jsonl
+- Source records: 520
+- Rejected records: 0
+- Unique usable text records: 520
+
+## Dataset split
+- Training records: 494
+- Validation records: 26
+- Training proportion: approximately 95%
+- Validation proportion: approximately 5%
+
+## Training corpus
+- Characters: 2,033,246
+- Words: 377,423
+- Tokenizer input: datasets/raw/rahl_training.txt
+- Model training input: datasets/processed/rahl_train.txt
+- Validation input: datasets/validation/rahl_validation.txt
+
+## Scope
+This initial corpus contains physics educational material.
+It is not yet a comprehensive general-purpose language corpus.
+Additional properly licensed language, mathematics, science,
+programming and general knowledge sources must be added later.
+
+The original source file was not modified.
+
+
+==============================================================================
+18. AUTOMATIC AUDIT FLAGS
+==============================================================================
+[AUDIT FLAG] HIGH: Training corpus contains 3 suspicious encoding-pattern occurrences. Inspect original source before repairing.
+[AUDIT FLAG] REVIEW: Project LICENSE file is missing.
+[AUDIT FLAG] REVIEW: Verify tokenizer vocabulary and IDs match the final checkpoint tokenizer.
+[AUDIT FLAG] REVIEW: Verify source-document boundaries and prevent related chunks crossing train/validation splits.
+[AUDIT FLAG] REVIEW: Evaluate Unicode and mathematical-symbol round trips using the complete corpus.
+[AUDIT FLAG] REVIEW: Measure held-out perplexity and generation quality with repeatable benchmarks.
+[AUDIT FLAG] REVIEW: Current physics-only corpus is not sufficient evidence of general-purpose language capability.
+[AUDIT FLAG] REVIEW: Add active-model, tokenizer, dataset, checkpoint and generation regression tests.
+[AUDIT FLAG] REVIEW: Assess instruction tuning only after corpus quality and base-model evaluation are reliable.
+
+==============================================================================
+19. AUDIT LIMITATIONS
+==============================================================================
+This is a static and diagnostic audit. It does not prove semantic correctness of every training example, legal rights to every source, or general intelligence. Generation quality requires controlled benchmark evaluation. No training was run. No model weights, datasets, source files or configurations were intentionally changed.

@@ -1,0 +1,209 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body { background: #010512; font-family: "Segoe UI", Inter, Arial, sans-serif; color: #e8f6ff; }
+
+.rahl { position: fixed; inset: 0; overflow: hidden; }
+.design { position: absolute; left: 50%; top: 50%; width: 1536px; height: 1024px; }
+
+.world { position: absolute; inset: 0; animation: breathe 6s ease-in-out infinite; }
+.world img, .effects { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  translate: var(--dx, 0) var(--dy, 0); transition: translate .4s ease-out; }
+.effects { pointer-events: none; mix-blend-mode: screen; }
+@keyframes breathe { 50% { transform: scale(1.007); } }
+
+/* panels sit exactly over the ones painted in the artwork */
+.card {
+  position: absolute; z-index: 2; padding: 14px 18px; border-radius: 16px;
+  border: 1.5px solid #1f66b8; background: linear-gradient(160deg, #0a1d42, #040c22);
+  box-shadow: 0 0 22px #0d63d866, inset 0 0 30px #0b4fb044;
+}
+.card h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: .5px; }
+
+.neural { left: 22px; top: 186px; width: 278px; height: 180px; }
+.neural canvas { display: block; width: 236px; height: 72px; }
+.neural strong { display: block; text-align: right; font-size: 25px; color: #7fe9ff; }
+
+.core { left: 20px; top: 378px; width: 280px; height: 225px; text-align: center; }
+.core h3 { text-align: left; }
+.core svg { color: #7fd8ff; filter: drop-shadow(0 0 10px #2f9bff); animation: spin 14s linear infinite; }
+.core strong { display: block; color: #3dffd9; font-size: 18px; letter-spacing: 1px; }
+.core p { margin: 0; font-size: 13px; color: #9fc4ee; }
+.rahl.thinking .core svg { animation-duration: 3s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.health { left: 17px; top: 614px; width: 282px; height: 190px; }
+.meter { display: grid; grid-template-columns: 56px 1fr 46px; align-items: center; gap: 8px; height: 30px; font-size: 14px; }
+.meter i { height: 9px; border-radius: 6px; background: #132a55; overflow: hidden; }
+.meter b { display: block; height: 100%; border-radius: 6px; transition: width .5s; }
+.meter .a { background: linear-gradient(90deg, #1a7bff, #3ff0ff); }
+.meter .b { background: linear-gradient(90deg, #7a3dff, #8fb8ff); }
+.meter em { font-style: normal; text-align: right; }
+
+.online {
+  position: absolute; z-index: 2; left: 1218px; top: 88px; width: 290px; height: 98px;
+  display: flex; align-items: center; gap: 18px; padding: 0 24px; border-radius: 22px;
+  border: 1.5px solid #1f66b8; background: #05122e; box-shadow: 0 0 24px #0d63d877;
+  font-size: 19px; font-weight: 700; color: #5dffe0;
+}
+.online i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #2ff5c8; box-shadow: 0 0 18px #2ff5c8; }
+.online small { display: block; font-size: 14px; font-weight: 400; color: #8fd0ff; }
+
+.status { left: 1253px; top: 243px; width: 264px; height: 288px; }
+.status p { display: flex; align-items: center; gap: 22px; margin: 0; height: 66px; padding: 0 14px;
+  border-radius: 10px; border: 1.5px solid transparent; font-size: 21px; color: #cfe6ff; }
+.status p.on { color: #5dffe0; border-color: #1fb8a8; background: #0a3a46; }
+
+.tasks { left: 1253px; top: 550px; width: 264px; height: 154px; }
+.tasks div { display: flex; gap: 16px; align-items: center; color: #3dffd9; }
+.tasks p { font-size: 19px; color: #e4f4ff; margin: 8px 0 0; }
+
+.banner {
+  position: absolute; z-index: 3; left: 440px; top: 770px; width: 655px; height: 104px; border-radius: 52px;
+  display: flex; align-items: center; justify-content: center; gap: 30px; color: #2ffbd0;
+  border: 2px solid #2f9dff; background: linear-gradient(180deg, #06183a, #030b22);
+  box-shadow: 0 0 34px #167cffaa, inset 0 0 30px #167cff55;
+}
+.banner strong { display: block; font-size: 33px; letter-spacing: 6px; text-shadow: 0 0 14px currentColor; }
+.banner span { font-size: 20px; color: #eaf6ff; }
+.rahl.thinking .banner { color: #c89bff; }
+.rahl.speaking .banner { color: #6fc4ff; }
+.rahl.error .banner { color: #ff8b86; border-color: #d45a56; }
+
+.design button {
+  position: absolute; z-index: 3; top: 891px; width: 290px; height: 98px; border-radius: 49px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 24px;
+  font: 600 27px "Segoe UI", Inter, Arial, sans-serif; letter-spacing: 1px; color: #f1faff;
+  border: 3px solid var(--tone);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 34%, #04102a), #04102a 75%);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--tone) 70%, transparent), inset 0 0 22px color-mix(in srgb, var(--tone) 50%, transparent);
+}
+.design button svg { color: var(--tone); filter: drop-shadow(0 0 8px var(--tone)); }
+.design button:hover, .design button.active { filter: brightness(1.35); }
+.design button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+.design button.listen { left: 332px; --tone: #2ff5cf; }
+.design button.think { left: 623px; --tone: #a85cff; }
+.design button.speak { left: 914px; --tone: #3aa6ff; }
+
+/* phones: zoom on her, hide the side panels */
+.narrow .card, .narrow .online { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .world, .core svg { animation: none; } }
+
+
+/* Backend-connected RAHL dashboard overlays */
+.integration-controls {
+  position: fixed;
+  z-index: 30;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid #1f66b8;
+  border-radius: 12px;
+  background: #04122df2;
+  box-shadow: 0 0 18px #0d63d866;
+}
+.integration-controls button {
+  position: static;
+  width: auto;
+  height: auto;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #287bc0;
+  border-radius: 7px;
+  background: #09264b;
+  color: #e8f6ff;
+  font: 600 12px "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: none;
+}
+.connection-indicator {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffd27a;
+}
+.connection-indicator.online { color: #5dffe0; }
+.connection-indicator.offline { color: #ff8b86; }
+
+.integration-dock {
+  position: fixed;
+  z-index: 25;
+  right: 14px;
+  bottom: 14px;
+  width: min(760px, calc(100vw - 28px));
+  max-height: min(76vh, 850px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #287bc0;
+  border-radius: 16px;
+  background: #030b20f5;
+  box-shadow: 0 0 30px #167cff77;
+}
+.integration-dock .autonomous-panel,
+.integration-dock .web-engine-panel {
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .integration-controls {
+    top: 8px;
+    right: 8px;
+    gap: 5px;
+    padding: 6px;
+  }
+  .integration-controls button { padding: 6px 8px; font-size: 10px; }
+  .connection-indicator { display: none; }
+  .integration-dock {
+    right: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    max-height: 70vh;
+  }
+}
+
+
+/* RAHL cloud connection controls */
+.rahl-auth-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rahl-auth-form input {
+  width: 150px;
+  min-width: 100px;
+  height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #287bc0;
+  border-radius: 7px;
+  outline: none;
+  background: #020b20;
+  color: #e8f6ff;
+  font: 12px "Segoe UI", Arial, sans-serif;
+}
+
+.rahl-auth-form input:focus {
+  border-color: #5dffe0;
+  box-shadow: 0 0 8px #2ff5c866;
+}
+
+.rahl-auth-message {
+  flex-basis: 100%;
+  color: #8fd0ff;
+  font-size: 10px;
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .rahl-auth-form input {
+    width: 105px;
+    font-size: 10px;
+  }
+
+  .rahl-auth-message {
+    display: none;
+  }
+}

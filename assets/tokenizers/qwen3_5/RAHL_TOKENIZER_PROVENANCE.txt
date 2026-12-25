@@ -1,0 +1,18 @@
+RAHL TOKENIZER PROVENANCE
+
+Tokenizer family: Qwen3.5
+Tokenizer implementation: Qwen2Tokenizer
+Algorithm: BPE
+Base vocabulary: 248044
+Added tokens: 26
+Combined entries: 248070
+Model vocabulary capacity reported by source config: 248320
+
+Source: Local Qwen3.5 model tokenizer files.
+License: Apache License 2.0
+
+RAHL uses these tokenizer assets only.
+No Qwen neural network weights are included or used by this integration.
+RAHL model weights remain independently initialized.
+
+The original tokenizer files are preserved without modification.

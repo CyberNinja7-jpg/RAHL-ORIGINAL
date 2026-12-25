@@ -1,0 +1,86 @@
+.autonomous-panel {
+  width: min(1100px, 94%);
+  box-sizing: border-box;
+  margin: 28px auto;
+  padding: 24px;
+  border: 1px solid rgba(89,211,220,.3);
+  border-radius: 16px;
+  background: rgba(8,17,31,.92);
+  color: #e7f4ff;
+}
+.autonomous-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px;
+}
+.autonomous-panel h2,.autonomous-panel h3 {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  letter-spacing:.07em;
+}
+.autonomous-panel p { color:#a9bed0; overflow-wrap:anywhere; }
+.autonomous-panel form { display:grid; gap:12px; }
+.autonomous-panel textarea {
+  width:100%;
+  min-height:100px;
+  box-sizing:border-box;
+  padding:13px;
+  border:1px solid #34536b;
+  border-radius:8px;
+  background:#0b1929;
+  color:white;
+  font:inherit;
+}
+.autonomous-options,.autonomous-actions {
+  display:flex;
+  align-items:end;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.autonomous-options label {
+  display:grid;
+  gap:6px;
+  color:#8fdde1;
+  font-size:11px;
+}
+.autonomous-options input {
+  width:75px;
+  padding:9px;
+  background:#0b1929;
+  border:1px solid #34536b;
+  color:white;
+}
+.autonomous-panel button {
+  padding:11px 15px;
+  border:1px solid #35bfc5;
+  border-radius:8px;
+  background:#123c4b;
+  color:white;
+  cursor:pointer;
+}
+.autonomous-panel button:disabled { opacity:.45; cursor:not-allowed; }
+.autonomous-section { margin-top:23px; padding-top:17px; border-top:1px solid #294154; }
+.autonomous-card,.autonomous-event {
+  margin:12px 0;
+  padding:13px;
+  border-left:3px solid #43c6c9;
+  background:rgba(23,48,67,.7);
+  border-radius:6px;
+}
+.autonomous-panel pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  overflow:auto;
+  color:#d4e9f5;
+  font-size:12px;
+}
+.autonomous-event small { color:#819ab0; }
+.autonomous-error { color:#ffabb5!important; }
+.autonomous-clear { margin-top:18px; }
+@media(max-width:600px) {
+  .autonomous-panel { padding:15px; }
+  .autonomous-options button { width:100%; }
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mellow-frangollo-af703d.netlify.app/sitemap.xml

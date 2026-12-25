@@ -1,0 +1,9 @@
+RAHL ARCHITECTURE SOURCE PROVENANCE
+Original modeling source: C:\Users\LENAH GESARE\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\transformers\models\qwen3_5\modeling_qwen3_5.py
+Original configuration source: C:\Users\LENAH GESARE\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\transformers\models\qwen3_5\configuration_qwen3_5.py
+Original modeling SHA256: b80d2f47135677c64482d49fd6d580bfc94ce3b4a64871bae955dea6d94f8be5
+Original configuration SHA256: 8124bf8c60552159339ea35d6f1e5ca46743473e83bd68a4311684c9e4f68178
+
+The source implementation was adapted by renaming architecture identifiers.
+No pretrained neural network weights were copied.
+Original copyright and licence attribution must be retained.

@@ -1,10 +1,10 @@
 {
-  "seed": 42,
-  "learning_rate": 0.0003,
-  "batch_size": 2,
-  "epochs": 3,
-  "weight_decay": 0.01,
-  "max_steps": 10000,
-  "sequence_length": 512,
-  "checkpoint_steps": 500
+    "seed": 42,
+    "learning_rate": 0.0003,
+    "batch_size": 2,
+    "epochs": 3,
+    "weight_decay": 0.01,
+    "max_steps": -1,
+    "sequence_length": 512,
+    "checkpoint_steps": 500
 }
